@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ todo_list.name }} · To-Do{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{% url 'todos:index' %}">My lists</a> <span aria-hidden="true">/</span> {{ todo_list.name }}</nav>
+
+<header class="list-header">
+  <h1>{{ todo_list.name }}</h1>
+  <span class="open-badge">{{ open_count }} open</span>
+</header>
+
+<div class="list-actions">
+  <details class="rename">
+    <summary class="btn btn-quiet">Rename</summary>
+    <form method="post" action="{% url 'todos:list-rename' pk=todo_list.pk %}" class="inline-form">
+      {% csrf_token %}
+      <label class="sr-only" for="{{ rename_form.name.id_for_label }}">New list name</label>
+      {{ rename_form.name }}
+      <button type="submit" class="btn btn-secondary">Save</button>
+    </form>
+    {% for error in rename_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  </details>
+  <a class="btn btn-danger-outline" href="{% url 'todos:list-delete' pk=todo_list.pk %}">Delete list</a>
+</div>
+
+<form method="post" action="{% url 'todos:item-add' pk=todo_list.pk %}" class="inline-form add-item">
+  {% csrf_token %}
+  <label class="sr-only" for="{{ item_form.text.id_for_label }}">New item</label>
+  {{ item_form.text }}
+  <button type="submit" class="btn btn-primary">Add item</button>
+</form>
+{% for error in item_form.text.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+{% if items %}
+<ul class="items">
+  {% for item in items %}
+  <li class="item {% if item.done %}is-done{% endif %}">
+    <form method="post" action="{% url 'todos:item-toggle' pk=item.pk %}" class="toggle-form">
+      {% csrf_token %}
+      <button type="submit" class="check-btn" aria-label="{% if item.done %}Mark {{ item.text }} as not done{% else %}Mark {{ item.text }} as done{% endif %}">{% if item.done %}✓{% endif %}</button>
+    </form>
+    <div class="item-body">
+      <details class="edit-item">
+        <summary class="item-text" title="Tap to edit">{{ item.text }}</summary>
+        <form method="post" action="{% url 'todos:item-edit' pk=item.pk %}" class="inline-form">
+          {% csrf_token %}
+          <label class="sr-only" for="edit-{{ item.pk }}">Edit item</label>
+          <input id="edit-{{ item.pk }}" type="text" name="text" value="{{ item.text }}" maxlength="500" required>
+          <button type="submit" class="btn btn-secondary">Save</button>
+        </form>
+      </details>
+    </div>
+    <form method="post" action="{% url 'todos:item-delete' pk=item.pk %}" class="delete-item-form">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-quiet" aria-label="Delete {{ item.text }}">Delete</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">No items yet. Add one above.</p>
+{% endif %}
+{% endblock %}

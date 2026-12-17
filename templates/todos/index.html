@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My lists · To-Do{% endblock %}
+{% block content %}
+<section class="create-list">
+  <h1>My lists</h1>
+  <form method="post" action="{% url 'todos:list-create' %}" class="inline-form">
+    {% csrf_token %}
+    <label class="sr-only" for="{{ list_form.name.id_for_label }}">List name</label>
+    {{ list_form.name }}
+    <button type="submit" class="btn btn-primary">Add list</button>
+  </form>
+  {% for error in list_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  {% for error in list_form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</section>
+
+{% if lists %}
+<ul class="list-grid">
+  {% for todo_list in lists %}
+  <li class="list-card">
+    <a href="{% url 'todos:list-detail' pk=todo_list.pk %}">
+      <span class="list-card-name">{{ todo_list.name }}</span>
+      <span class="open-badge">{{ todo_list.open_count }} open</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">You don't have any lists yet. Add your first list above.</p>
+{% endif %}
+{% endblock %}

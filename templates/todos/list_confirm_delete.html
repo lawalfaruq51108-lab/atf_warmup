@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ todo_list.name }} · To-Do{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Delete this list?</h1>
+  <p>Are you sure you want to delete <strong>{{ todo_list.name }}</strong> and all of its items? This cannot be undone.</p>
+  <form method="post" action="{% url 'todos:list-delete' pk=todo_list.pk %}">
+    {% csrf_token %}
+    <div class="confirm-actions">
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a class="btn btn-quiet" href="{% url 'todos:list-detail' pk=todo_list.pk %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
