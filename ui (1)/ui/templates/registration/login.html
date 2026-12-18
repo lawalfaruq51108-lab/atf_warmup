@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Log in · Tickoff{% endblock %}
+{% block header %}{% endblock %}
+{% block main_class %}auth{% endblock %}
+{% block content %}
+{% include "_auth_aside.html" %}
+<div class="auth-main">
+  <a class="brand auth-brand" href="{% url 'login' %}">Tickoff</a>
+  <form class="auth-card" method="post" novalidate>
+    {% csrf_token %}
+    <h1>Welcome back</h1>
+    {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% include "_field.html" with field=form.username label="Email" %}
+    {% include "_field.html" with field=form.password label="Password" %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="btn btn-primary" type="submit">Log in</button>
+    <p class="auth-alt">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete list · Tickoff{% endblock %}
+{% block content %}
+<form class="confirm" method="post">
+  {% csrf_token %}
+  <h1>Delete “{{ todo_list.name }}”?</h1>
+  <p>This also deletes {{ todo_list.items.count }} item{{ todo_list.items.count|pluralize }}. You can’t undo this.</p>
+  <div class="confirm-actions">
+    <a class="btn btn-quiet" href="{% url 'list_detail' todo_list.pk %}">Keep list</a>
+    <button class="btn btn-danger" type="submit">Delete list</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ todo_list.name }} · Tickoff{% endblock %}
+{% block content %}
+<div class="page-head">
+  <a class="back" href="{% url 'list_index' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>All lists</a>
+  <div class="head-line">
+    <h1>{{ todo_list.name }}</h1>
+    {% if todo_list.open_count %}<span class="pill">{{ todo_list.open_count }} open</span>
+    {% else %}<span class="pill pill-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg> Nothing open</span>{% endif %}
+  </div>
+  <div class="row-actions">
+    <details class="edit">
+      <summary class="link-btn">Rename list</summary>
+      <form class="edit-form" method="post" action="{% url 'list_rename' todo_list.pk %}">
+        {% csrf_token %}
+        <label class="sr-only" for="rename-list">List name</label>
+        <input class="input" id="rename-list" name="name" value="{{ todo_list.name }}" maxlength="100" required>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </details>
+    <a class="link-btn is-danger" href="{% url 'list_delete' todo_list.pk %}">Delete list</a>
+  </div>
+</div>
+
+<form class="composer" method="post" action="{% url 'item_add' todo_list.pk %}">
+  {% csrf_token %}
+  <label class="sr-only" for="new-item">New item</label>
+  <input class="input" id="new-item" name="text" maxlength="500" required autocomplete="off" placeholder="Add an item">
+  <button class="btn btn-primary" type="submit">Add</button>
+</form>
+
+{% if items %}
+<div class="panel"><ul class="rows">
+  {% for item in items %}
+  {% ifchanged item.done %}{% if item.done and not forloop.first %}<li class="divider" aria-hidden="true">Completed</li>{% endif %}{% endifchanged %}
+  <li class="item{% if item.done %} is-done{% endif %}">
+    <form class="check-form" method="post" action="{% url 'item_toggle' item.pk %}">
+      {% csrf_token %}
+      <button class="check" type="submit" role="checkbox" aria-checked="{% if item.done %}true{% else %}false{% endif %}" aria-label="{{ item.text }}"><span class="check-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+    </form>
+    <div class="item-body">
+      <p class="item-text">{{ item.text }}</p>
+      <div class="row-actions">
+        <details class="edit">
+          <summary class="link-btn">Edit</summary>
+          <form class="edit-form" method="post" action="{% url 'item_edit' item.pk %}">
+            {% csrf_token %}
+            <label class="sr-only" for="edit-{{ item.pk }}">Item text</label>
+            <input class="input" id="edit-{{ item.pk }}" name="text" value="{{ item.text }}" maxlength="500" required>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </form>
+        </details>
+        <form class="inline" method="post" action="{% url 'item_delete' item.pk %}">
+          {% csrf_token %}<button class="link-btn is-danger" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul></div>
+{% else %}
+<div class="panel empty"><strong>Nothing here yet</strong>Add the first thing you need to do.</div>
+{% endif %}
+{% endblock %}

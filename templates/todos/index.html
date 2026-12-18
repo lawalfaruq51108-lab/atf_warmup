@@ -1,30 +1,39 @@
 {% extends "base.html" %}
-{% block title %}My lists · To-Do{% endblock %}
+{% block title %}Your lists · Tickoff{% endblock %}
 {% block content %}
-<section class="create-list">
-  <h1>My lists</h1>
-  <form method="post" action="{% url 'todos:list-create' %}" class="inline-form">
-    {% csrf_token %}
-    <label class="sr-only" for="{{ list_form.name.id_for_label }}">List name</label>
-    {{ list_form.name }}
-    <button type="submit" class="btn btn-primary">Add list</button>
-  </form>
-  {% for error in list_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-  {% for error in list_form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-</section>
-
+<div class="page-head"><h1>Your lists</h1></div>
+<form class="composer" method="post" action="{% url 'todos:list-create' %}">
+  {% csrf_token %}
+  <label class="sr-only" for="new-list">List name</label>
+  <input class="input" id="new-list" name="name" value="{{ list_form.name.value|default:'' }}" maxlength="100" required autocomplete="off" placeholder="Name a new list, like Groceries">
+  <button class="btn btn-primary" type="submit">Create list</button>
+</form>
+{% for error in list_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
 {% if lists %}
-<ul class="list-grid">
+<div class="panel"><ul class="rows">
   {% for todo_list in lists %}
-  <li class="list-card">
-    <a href="{% url 'todos:list-detail' pk=todo_list.pk %}">
-      <span class="list-card-name">{{ todo_list.name }}</span>
-      <span class="open-badge">{{ todo_list.open_count }} open</span>
+  <li class="row">
+    <a class="row-link" href="{% url 'todos:list-detail' todo_list.pk %}">
+      <span class="row-name">{{ todo_list.name }}</span>
+      {% if todo_list.open_count %}<span class="pill">{{ todo_list.open_count }} open</span>
+      {% else %}<span class="pill pill-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg> Nothing open</span>{% endif %}
     </a>
+    <div class="row-actions">
+      <details class="edit">
+        <summary class="link-btn">Rename</summary>
+        <form class="edit-form" method="post" action="{% url 'todos:list-rename' todo_list.pk %}">
+          {% csrf_token %}
+          <label class="sr-only" for="rename-{{ todo_list.pk }}">New name for {{ todo_list.name }}</label>
+          <input class="input" id="rename-{{ todo_list.pk }}" name="name" value="{{ todo_list.name }}" maxlength="100" required>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </form>
+      </details>
+      <a class="link-btn is-danger" href="{% url 'todos:list-delete' todo_list.pk %}">Delete</a>
+    </div>
   </li>
   {% endfor %}
-</ul>
+</ul></div>
 {% else %}
-<p class="empty-state">You don't have any lists yet. Add your first list above.</p>
+<div class="panel empty"><strong>No lists yet</strong>Name your first one above. Try “Groceries” or “This week”.</div>
 {% endif %}
 {% endblock %}
